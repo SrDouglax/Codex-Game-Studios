@@ -1,0 +1,113 @@
+model = "gpt-5.5"
+model_reasoning_effort = "high"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+project_doc_max_bytes = 65536
+project_doc_fallback_filenames = []
+
+[tui]
+notifications = true
+status_line = ["model-with-reasoning", "context-remaining", "git-branch"]
+
+[features]
+hooks = true
+shell_tool = true
+multi_agent = true
+personality = true
+
+[agents]
+max_threads = 6
+max_depth = 2
+
+[[hooks.SessionStart]]
+matcher = "startup|resume"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "bash .codex/hooks/session-start.sh"
+timeout = 10
+statusMessage = "Loading studio context"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "bash .codex/hooks/detect-gaps.sh"
+timeout = 10
+statusMessage = "Checking project gaps"
+
+[[hooks.PreToolUse]]
+matcher = "^Bash$|^shell$|^exec_command$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "bash .codex/hooks/validate-commit.sh"
+timeout = 15
+statusMessage = "Checking commit command"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "bash .codex/hooks/validate-push.sh"
+timeout = 10
+statusMessage = "Checking push command"
+
+[[hooks.PostToolUse]]
+matcher = "^Write$|^Edit$|^apply_patch$"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = "bash .codex/hooks/validate-assets.sh"
+timeout = 10
+statusMessage = "Validating assets"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = "bash .codex/hooks/validate-skill-change.sh"
+timeout = 5
+statusMessage = "Checking skill changes"
+
+[[hooks.Notification]]
+matcher = ".*"
+
+[[hooks.Notification.hooks]]
+type = "command"
+command = "bash .codex/hooks/notify.sh"
+timeout = 10
+
+[[hooks.PreCompact]]
+matcher = ".*"
+
+[[hooks.PreCompact.hooks]]
+type = "command"
+command = "bash .codex/hooks/pre-compact.sh"
+timeout = 10
+
+[[hooks.PostCompact]]
+matcher = ".*"
+
+[[hooks.PostCompact.hooks]]
+type = "command"
+command = "bash .codex/hooks/post-compact.sh"
+timeout = 10
+
+[[hooks.Stop]]
+matcher = ".*"
+
+[[hooks.Stop.hooks]]
+type = "command"
+command = "bash .codex/hooks/session-stop.sh"
+timeout = 10
+
+[[hooks.SubagentStart]]
+matcher = ".*"
+
+[[hooks.SubagentStart.hooks]]
+type = "command"
+command = "bash .codex/hooks/log-agent.sh"
+timeout = 5
+
+[[hooks.SubagentStop]]
+matcher = ".*"
+
+[[hooks.SubagentStop.hooks]]
+type = "command"
+command = "bash .codex/hooks/log-agent-stop.sh"
+timeout = 5
